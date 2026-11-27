@@ -272,7 +272,8 @@ var DEST={
 "松本":["岡谷","諏訪","諏訪南","小淵沢","長坂","麻績","姨捨SA","更埴","長野","須坂長野東","小布施PA","信州中野","豊田飯山","信濃町","妙高高原"],
 "安曇野":["麻績","姨捨SA","更埴","長野","須坂長野東","小布施PA","信州中野","豊田飯山","信濃町","妙高高原"],
 "塩尻":["諏訪","諏訪南","小淵沢","長坂"],
-"東部湯の丸":["松井田妙義","吉井","藤岡","上里SA","本庄児玉","寄居PA","花園","嵐山小川","東松山","高崎","前橋","水上","駒形","太田桐生","足利","佐野田沼"]
+"東部湯の丸":["松井田妙義","吉井","藤岡","上里SA","本庄児玉","寄居PA","花園","嵐山小川","東松山","高崎","前橋","水上","駒形","太田桐生","足利","佐野田沼"],
+"上里SA":["前橋","前橋南","太田桐生","足利","佐野田沼","佐野SA"]
 };
 // 東部湯の丸から先は、路線を選ぶと到着が絞られる
 var ROUTES={"東部湯の丸":{
@@ -308,6 +309,12 @@ var prices={
 "東部湯の丸|太田桐生":[2740,3380,4020,5470],
 "東部湯の丸|足利":[2900,3590,4270,5820],
 "東部湯の丸|上里SA":[2150,2650,3140,4260],
+"上里SA|前橋":[520,610,700,910],
+"上里SA|前橋南":[430,490,560,710],
+"上里SA|太田桐生":[1020,1240,1450,1930],
+"上里SA|足利":[1250,1520,1790,2390],
+"上里SA|佐野田沼":[1420,1740,2050,2760],
+"上里SA|佐野SA":[1620,1990,2350,3170],
 "東部湯の丸|本庄児玉":[2280,2810,3330,4520],
 "東部湯の丸|寄居PA":[2390,2940,3500,4750],
 "東部湯の丸|花園":[2510,3100,3680,5000],
@@ -374,7 +381,9 @@ function setClientByName(n){
   if(!n){client="";clientOther=""}
   else if(CLIENTS.indexOf(n)>=0){client=n;clientOther=""}
   else{client="__other";clientOther=n}
+  var changed=client!==setClientByName.last;setClientByName.last=client;
   saveClient();renderClient();refreshPairLists();
+  if(changed)applyClientFrom();   // 元請が変わったら、拠点のインターを入れる(現場一覧にインターがあれば、そのあと上書きされる)
 }
 var car=null,vehicles=[],sel="",vehName="";   // car=車種区分の番号、sel=選択中("v:車両ID" か "c:区分の番号")
 var SHEET_URL="https://script.google.com/macros/s/AKfycbyUEWKiRE5eu8wWOiU8vqAKkh8NwZBsiiRhqvvfm3h4_vRetqaj_QxM9SHvQzO7wkwobQ/exec";   // 会社のスプレッドシートの受け口(Apps ScriptのURL)。空なら端末内の履歴だけ使う
@@ -401,7 +410,7 @@ function toOptions(leg){
   if(R){if(!R[leg.route])leg.route=Object.keys(R)[0];return R[leg.route].slice()}
   if(ADJ[f]){
     var L=ADJ[f].slice();
-    if(retOnly()&&leg===legs.o){var ord=["塩尻","松本","梓川スマート","安曇野","東部湯の丸"];L.sort(function(x,y){return ord.indexOf(x)-ord.indexOf(y)})}   // 帰りの到着は 塩尻・松本・梓川・安曇野 の順
+    if(retOnly()&&leg===legs.o){var ord=["塩尻","松本","梓川スマート","安曇野","東部湯の丸","上里SA"];L.sort(function(x,y){return ord.indexOf(x)-ord.indexOf(y)})}   // 帰りの到着は 塩尻・松本・梓川・安曇野 の順
     return L;
   }
   return ALL.filter(function(x){return x!==f});
@@ -1024,15 +1033,18 @@ $("site").addEventListener("input",function(ev){siteAuto=false;if(!ev.isComposin
 $("site").addEventListener("compositionend",fillFromSite);
 $("site").addEventListener("change",function(){this.value=siteVal();fillFromSite()});
 var CLIENT_FROM={"NDK高崎":"東部湯の丸","NDK長野":"梓川スマート","NDK松本":"塩尻"};   // 元請を選ぶと、行きの出発を自動で選ぶ(あとから変えられる)
-$("client").onchange=function(){client=this.value;if(client!=="__other")clientOther="";saveClient();renderClient();
+function applyClientFrom(){
   var f=CLIENT_FROM[client];
-  if(f&&!editing){
+  if(f&&!editing&&legs&&legs.o){
     // 行きは「拠点 → 行き先」、帰りだけのときは「行き先 → 拠点」、帰りを自分で選ぶときは帰りも逆向きに入れる
     var cur=retOnly()?nm(legs.o,"f"):nm(legs.o,"t");
     var ds=ROUTES[f]?[].concat.apply([],Object.keys(ROUTES[f]).map(function(k){return ROUTES[f][k]})):(DEST[f]||[]);
     if(!cur||cur===f||!find(f,cur))cur=ds[0];
     if(cur)setOutLeg(f,cur);
   }
+}
+$("client").onchange=function(){client=this.value;if(client!=="__other")clientOther="";setClientByName.last=client;saveClient();renderClient();
+  applyClientFrom();
   refreshPairLists();render();if(client==="__other")$("clientOther").focus()};
 $("clientOther").oninput=function(){clientOther=this.value;saveClient();refreshPairLists();render()};
 $("car").onchange=function(){sel=this.value;applySel();saveSel();renderCar();render()};

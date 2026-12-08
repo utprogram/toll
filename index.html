@@ -166,6 +166,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <label class="pick" style="display:block;margin-top:12px"><small>工番</small><input class="txt" id="job" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" list="jobList"></label>
 <datalist id="placeList"></datalist><datalist id="jobList"></datalist><datalist id="siteList"></datalist>
 <label class="pick" style="display:block;margin-top:12px"><span class="carhead"><small>使用する車</small><span class="pill" id="pill"></span></span><select id="car"></select></label>
+<div class="g2" id="carMan" hidden style="margin-top:8px"><label class="pick"><small>車の名前</small><input class="txt" id="carName" type="text" maxlength="20" placeholder="車の名前" autocomplete="off"></label><label class="pick"><small>車種区分</small><select id="carCls"><option value="">選んでください</option><option value="0">軽自動車等</option><option value="1">普通車</option><option value="2">中型車</option><option value="3">大型車</option></select></label></div>
 <label class="pick" style="display:block;margin-top:12px"><small>運転者(代表)</small><input class="txt" id="driver" type="text" list="drivers" maxlength="20" placeholder="名前" autocomplete="off"></label>
 <hr>
 <div class="legh" id="leghO">行き</div>
@@ -221,9 +222,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <li><b>運転者(代表)を入れる</b><span>前に入れた名前が残っています。</span></li>
 <li><b>行きの出発と到着を選ぶ</b><span>東部湯の丸は、路線も選びます。一覧にない場所は「手入力…」で入力できます。</span></li>
 <li><b>帰りを決める</b><span>「行きの逆」「自分で選ぶ」「なし」から選びます。</span></li>
-<li><b>現場名を選ぶ</b><span>走行日に予定表の仕事があれば、元請の上に候補のボタンが出ます。押すと元請・現場名・工番がまとめて入ります。元請を選ぶと、その元請の現場だけが候補に出ます。現場名を選ぶと工番が入ります。駅は「岡谷構内」「岡谷駅構内」のように駅名で打っても、「カヤコナ」のように略号で打っても同じ現場になります(コナ=構内)。会社の表の「現場一覧」にある現場なら、行きの出発と到着も自動で入ります。自動で入ったあとも、直せます。</span></li>
+<li><b>現場名を選ぶ</b><span>当日(走行日の終了日)に始まる予定表の仕事があれば、元請の上に候補のボタンが出ます。前の日の晩から続く予定は出ません。押すと元請・現場名・工番がまとめて入ります。元請を選ぶと、その元請の現場だけが候補に出ます。現場名を選ぶと工番が入ります。駅は「岡谷構内」「岡谷駅構内」のように駅名で打っても、「カヤコナ」のように略号で打っても同じ現場になります(コナ=構内)。会社の表の「現場一覧」にある現場なら、行きの出発と到着も自動で入ります。自動で入ったあとも、直せます。</span></li>
 <li><b>工番を入れる</b><span>工番を入れても、元請・現場名・行きの出発と到着が自動で入ります。候補には、選んだ元請の工番だけが出ます(NDK松本はNDM、NDK長野はNDN、NDK高崎はNDTではじまる工番)。全角で入れても半角に、小文字は大文字になります。わからないときは、空のままでも記録できます。</span></li>
-<li><b>使用する車を選ぶ</b><span>選ぶと、右上に車種区分が出ます。</span></li>
+<li><b>使用する車を選ぶ</b><span>選ぶと、右上に車種区分が出ます。一覧にない車は、一番下の「手入力…」を選んで、車の名前と車種区分を入れてください。</span></li>
 <li><b>通常か割引かを選ぶ</b><span>行きと帰りそれぞれで、料金のボタンを押して選びます。選んだ方が記録されます。</span></li>
 <li><b>「この条件で記録する」を押す</b><span>記録すると、元請はそのままで、使用する車と運転者(代表)は空に戻ります。続けて入力するときは、車と運転者を入れ直してください。入れ忘れや選び忘れがあると、「〇〇を選択してください」と出て、その欄に移動します。画面の下に「記録しました」と出れば完了です。履歴に残り、会社の表にも送られます。</span></li>
 </ol>
@@ -282,7 +283,7 @@ var ROUTES={"東部湯の丸":{
 }};
 var FROMS=Object.keys(DEST);
 var CLASSES=[["軽自動車等",0.8],["普通車",1],["中型車",1.2],["大型車",1.65]];
-var FLEET=[["チビホロ",2],["デカホロ",2],["ボトルカー",2],["ガッツ",2],["800",2],["チビユニ",2],["ミニユニ",2],["デカユニ",3],["ダンプ",2],["バケ車",2],["旧ハイエース",1],["新ハイエース",1],["VOXY",1],["シエンタ",1],["ハイゼット",0],["軽トラ",0],["軌陸車(キリン)①",2],["軌陸車(キリン)②",2],["軌陸車(キリン)③",2],["軌陸車(ゴクウ)",2],["軌陸車(マジック)",2],["軌陸車(ユニック)①",2],["軌陸車(ユニック)②",2],["軌陸車(大型ユニック)",3]];   // 社用車(名前, 車種区分の番号)
+var FLEET=[["チビホロ",2],["デカホロ",2],["ボトルカー",2],["ガッツ",2],["800",2],["チビユニ",2],["ミニユニ",2],["デカユニ",3],["ダンプ",2],["バケ車",2],["旧ハイエース",1],["新ハイエース",1],["VOXY",1],["シエンタ",1],["ハイゼット",0],["軽トラ",0],["軌陸車(キリン)①",2],["軌陸車(キリン)②",2],["軌陸車(キリン)③",2],["軌陸車(ゴクウ)①",2],["軌陸車(ゴクウ)②",2],["軌陸車(マジック)",2],["軌陸車(ユニック)①",2],["軌陸車(ユニック)②",2],["軌陸車(大型ユニック)",3]];   // 社用車(名前, 車種区分の番号)
 // 出発|到着 ごとの料金。[軽, 普通, 中型, 大型] の順。公式の料金がわかる車種だけ入れる(空はnull、利用できない車種は-1)
 // 逆向き(到着|出発)も同じ料金として扱う
 var prices={
@@ -385,7 +386,8 @@ function setClientByName(n){
   saveClient();renderClient();refreshPairLists();
   if(changed)applyClientFrom();   // 元請が変わったら、拠点のインターを入れる(現場一覧にインターがあれば、そのあと上書きされる)
 }
-var car=null,vehicles=[],sel="",vehName="";   // car=車種区分の番号、sel=選択中("v:車両ID" か "c:区分の番号")
+var car=null,vehicles=[],sel="",vehName="",manName="",manCls=-1;   // manName/manCls=「手入力」の車の名前と車種区分
+   // car=車種区分の番号、sel=選択中("v:車両ID" か "c:区分の番号")
 var SHEET_URL="https://script.google.com/macros/s/AKfycbyUEWKiRE5eu8wWOiU8vqAKkh8NwZBsiiRhqvvfm3h4_vRetqaj_QxM9SHvQzO7wkwobQ/exec";   // 会社のスプレッドシートの受け口(Apps ScriptのURL)。空なら端末内の履歴だけ使う
 var editing=null;   // 履歴の記録を修正しているとき {id, ts}
 function newRid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -445,7 +447,7 @@ function normItem(x){
   return null;
 }
 function loadState(){
-  sel=lsGet("toll.sel");
+  sel=lsGet("toll.sel");if(sel==="m")sel="";
   applySel();
   oneSide="o";   // 帰りだけの設定は、次に開いたときは行きに戻す
   var m=lsGet("toll.mode");
@@ -531,7 +533,8 @@ function applySel(){
   if(sel&&sel.indexOf("f:")===0){
     var f=FLEET[parseInt(sel.slice(2),10)];
     if(f){car=f[1];vehName=f[0]}else sel="";
-  }else sel="";
+  }else if(sel==="m"){vehName=manName.trim();car=manCls>=0?manCls:null}
+  else sel="";
 }
 function carLabel(vn,c){return vn?vn+"・"+CLASSES[c][0]:CLASSES[c][0]}
 function renderCar(){
@@ -539,7 +542,11 @@ function renderCar(){
   function opt(parent,v,text){var o=document.createElement("option");o.value=v;o.textContent=text;parent.appendChild(o)}
   opt(s,"","選んでください");
   FLEET.forEach(function(f,i){opt(s,"f:"+i,f[0])});
+  opt(s,"m","手入力…");
   s.value=sel;
+  $("carMan").hidden=sel!=="m";
+  if($("carName").value!==manName)$("carName").value=manName;
+  $("carCls").value=manCls>=0?String(manCls):"";
   $("pill").textContent=car===null?"":"車種区分 "+CLASSES[car][0];
 }
 
@@ -782,6 +789,8 @@ function validate(){
   var es=effLegs(),cs=es.map(calcLeg);
   if(!client)return needFix("client","元請を選択してください");
   if(client==="__other"&&!clientOther.trim())return needFix("clientOther","元請の名前を入力してください");
+  if(sel==="m"&&!manName.trim())return needFix("carName","車の名前を入力してください");
+  if(sel==="m"&&car===null)return needFix("carCls","車種区分を選択してください");
   if(car===null)return needFix("car","使用する車を選択してください");
   if(!driver.trim())return needFix("driver","運転者(代表)を入力してください");
   for(var i=0;i<es.length;i++){
@@ -827,7 +836,7 @@ function record(){
   // 続けて入力するとき: 元請はそのまま、運転者と車は入れ直す(直した記録のときは元請も選び直す)
   if(fixing){client="";clientOther="";renderClient();setJob("");setSite("")}
   driver="";$("driver").value="";lsSet("toll.driver","");
-  sel="";applySel();saveSel();renderCar();
+  sel="";manName="";manCls=-1;applySel();saveSel();renderCar();
   if(d.d){drivers=[d.d].concat(drivers.filter(function(n){return n!==d.d})).slice(0,10);lsSet("toll.drivers",JSON.stringify(drivers));renderDrivers()}
   saveHist();renderHist();buildPairs();render();
   var w=fixing?"修正しました":"記録しました";
@@ -874,11 +883,12 @@ function resendOne(x){sendSheet(x,true,null,true)}
 function goto(x,remoteItem){
   var a=x.legs[0];
   if(!x.id){x.id=newRid();saveHist()}
-  editing={id:x.id,ts:x.ts,remote:!!remoteItem,prev:remoteItem?{driver:driver,sel:sel,client:client,clientOther:clientOther,job:jobVal(),site:siteVal()}:null};
+  editing={id:x.id,ts:x.ts,remote:!!remoteItem,prev:remoteItem?{driver:driver,sel:sel,manName:manName,manCls:manCls,client:client,clientOther:clientOther,job:jobVal(),site:siteVal()}:null};
   driver=x.d||"";$("driver").value=driver;lsSet("toll.driver",driver);
   setClientByName(x.g);setJob(x.w||"");setSite(x.s||"");
   var fi=-1;FLEET.forEach(function(f,i){if(f[0]===x.vn&&f[1]===x.c)fi=i});
-  sel=fi>=0?"f:"+fi:"";applySel();saveSel();renderCar();
+  if(fi>=0){sel="f:"+fi}else if(x.vn){sel="m";manName=x.vn;manCls=x.c}else sel="";   // 一覧にない車は「手入力」で戻す
+  applySel();saveSel();renderCar();
   retMode=(x.m==="own"||x.m==="none")?x.m:"rev";
   oneSide=(retMode==="none"&&x.sd==="r")?"r":"o";lsSet("toll.side",oneSide);$("side").value=oneSide;
   setLeg("o",a.f,a.t,a.r,a.u?a.n:null);
@@ -1047,11 +1057,13 @@ $("client").onchange=function(){client=this.value;if(client!=="__other")clientOt
   applyClientFrom();
   refreshPairLists();render();if(client==="__other")$("clientOther").focus()};
 $("clientOther").oninput=function(){clientOther=this.value;saveClient();refreshPairLists();render()};
-$("car").onchange=function(){sel=this.value;applySel();saveSel();renderCar();render()};
+$("car").onchange=function(){sel=this.value;applySel();saveSel();renderCar();render();if(sel==="m")$("carName").focus()};
+$("carName").oninput=function(){manName=this.value;applySel();renderCar();render()};
+$("carCls").onchange=function(){manCls=this.value===""?-1:parseInt(this.value,10);applySel();renderCar();render()};
 function restorePrev(){
   if(editing&&editing.remote&&editing.prev){
     driver=editing.prev.driver;$("driver").value=driver;lsSet("toll.driver",driver);
-    sel=editing.prev.sel;applySel();saveSel();renderCar();
+    sel=editing.prev.sel;manName=editing.prev.manName||"";manCls=editing.prev.manCls>=0?editing.prev.manCls:-1;applySel();saveSel();renderCar();
     client=editing.prev.client;clientOther=editing.prev.clientOther;saveClient();renderClient();setJob(editing.prev.job||"");setSite(editing.prev.site||"");
   }
 }
@@ -1242,7 +1254,7 @@ function renderPlans(){
   var box=$("planBox");if(!box||!PLANS)return;
   var from=d1,to=d2||d1,seen={},list=[];
   PLANS.forEach(function(p){
-    if(p.b<from||p.a>to)return;   // 走行日と重なる予定だけ
+    if(p.a!==to)return;   // 当日(走行日の終了日)に始まる予定だけ(前日の晩からの予定は出さない)
     var key=p.g+"|"+siteKey(p.s)+"|"+p.w;if(seen[key])return;seen[key]=1;
     list.push(p);
   });
